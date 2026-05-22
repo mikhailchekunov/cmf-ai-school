@@ -22,8 +22,6 @@ def call_ollama(prompt: str) -> str:
     )
     with urllib.request.urlopen(req, timeout=120) as r:
         data = json.loads(r.read())
-        print("RAW KEYS:", list(data.keys()))
-        print("RAW DATA:", str(data)[:500])
         return data.get("response", "").strip()
 
 
@@ -58,7 +56,6 @@ def main():
 
         prompt = template.replace("{employee}", employee).replace("{news}", news)
         response = call_ollama(prompt)
-        print("DEBUG:", repr(response[:200]))
 
         # Определяем решение для лога
         decision = "HOOK" if "decision: hook" in response.lower() else "SKIP"
