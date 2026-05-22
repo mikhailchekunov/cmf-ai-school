@@ -1,7 +1,7 @@
-# Результаты
+# Results
 
-**Новость:** Microsoft Released Agent 365 — an Enterprise "Control Center" for Managing AI Agents  
-**Сотрудников:** 8
+**News:** Microsoft Released Agent 365 — an Enterprise "Control Center" for Managing AI Agents  
+**Employees:** 8
 
 ---
 
