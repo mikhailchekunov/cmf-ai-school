@@ -12,7 +12,7 @@ def call_ollama(prompt: str) -> str:
         "model": MODEL,
         "prompt": prompt,
         "stream": False,
-        "options": {"temperature": 0.3, "num_predict": 300}
+        "options": {"temperature": 0.3, "num_predict": 1024}
     }).encode()
 
     req = urllib.request.Request(
@@ -21,7 +21,10 @@ def call_ollama(prompt: str) -> str:
         headers={"Content-Type": "application/json"}
     )
     with urllib.request.urlopen(req, timeout=120) as r:
-        return json.loads(r.read())["response"].strip()
+        data = json.loads(r.read())
+        print("RAW KEYS:", list(data.keys()))
+        print("RAW DATA:", str(data)[:500])
+        return data.get("response", "").strip()
 
 
 def parse_employees(text: str) -> list[str]:
@@ -55,6 +58,7 @@ def main():
 
         prompt = template.replace("{employee}", employee).replace("{news}", news)
         response = call_ollama(prompt)
+        print("DEBUG:", repr(response[:200]))
 
         # Определяем решение для лога
         decision = "HOOK" if "decision: hook" in response.lower() else "SKIP"
