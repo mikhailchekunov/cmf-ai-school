@@ -9,7 +9,7 @@ OLLAMA_NUM_THREAD=4 ollama run gemma4:e2b
 
 **2. Запусти скрипт** (в другом терминале)
 ```bash
-python script.py
+python3 script.py
 ```
 
 ## Результат

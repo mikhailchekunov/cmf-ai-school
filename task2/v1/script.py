@@ -31,10 +31,11 @@ def parse_employees(text: str) -> list[str]:
 
 
 def main():
-    employees_path = Path("employees.md")
-    news_path = Path("ai_news.md")
-    prompt_path = Path("prompt.md")
-    output_path = Path("result.md")
+    base = Path(__file__).parent
+    employees_path = base / "employees.md"
+    news_path = base / "ai_news.md"
+    prompt_path = base / "prompt.md"
+    output_path = base / "result.md"
 
     template = prompt_path.read_text(encoding="utf-8")
     news = news_path.read_text(encoding="utf-8")
