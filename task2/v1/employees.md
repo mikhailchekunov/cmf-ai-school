@@ -1,33 +1,33 @@
-# Сотрудники
+# Employees
 
-- name: Анна Соколова
+- name: Anna Sokolova
   role: ML Engineer
-  context: Обучает и дообучает языковые модели, раздражает когда хайп опережает реальные бенчмарки, важно понимать архитектуру и воспроизводимость экспериментов
+  context: Trains and fine-tunes language models, gets irritated when hype outpaces real benchmarks, important to understand architecture and experiment reproducibility
 
-- name: Дмитрий Орлов
+- name: Dmitry Orlov
   role: Senior Backend Developer
-  context: Проектирует высоконагруженные API на Python, раздражают оверинжиниринг и абстракции ради абстракций, важно надёжность и скорость в продакшене
+  context: Designs high-load APIs in Python, irritated by over-engineering and abstractions for the sake of abstractions, important is reliability and speed in production
 
-- name: Мария Белова
+- name: Maria Belova
   role: Product Manager
-  context: Отвечает за B2B SaaS продукт, раздражает разрыв между тем что просит бизнес и что делает команда, важно метрики и быстрые итерации
+  context: Responsible for a B2B SaaS product, irritated by the gap between what the business requests and what the team delivers, important is metrics and fast iterations
 
-- name: Игорь Захаров
+- name: Igor Zakharov
   role: CEO
-  context: Управляет компанией из 40 человек, думает об AI-трансформации бизнеса и конкурентах, важно стратегия и конкретные кейсы применения технологий
+  context: Manages a company of 40 people, thinks about AI transformation of the business and competitors, important is strategy and concrete technology application cases
 
-- name: Елена Крылова
+- name: Elena Krylova
   role: UX Designer
-  context: Проектирует интерфейсы для сложных внутренних инструментов, раздражает когда разработчики игнорируют исследования, важно понятность и доступность
+  context: Designs interfaces for complex internal tools, gets irritated when developers ignore research, important is clarity and accessibility
 
-- name: Павел Громов
+- name: Pavel Gromov
   role: DevOps Engineer
-  context: Поддерживает Kubernetes-кластеры и CI/CD пайплайны, раздражают ручные процессы и нестабильные деплои, важно автоматизация и observability
+  context: Maintains Kubernetes clusters and CI/CD pipelines, irritated by manual processes and unstable deploys, important is automation and observability
 
-- name: Наталья Фомина
+- name: Natalia Fomina
   role: HR Director
-  context: Занимается наймом и развитием команды, следит за трендами рынка труда, важно как AI меняет требования к специалистам и корпоративное обучение
+  context: Handles hiring and team development, monitors labor market trends, important is how AI changes requirements for specialists and corporate training
 
-- name: Сергей Волков
+- name: Sergey Volkov
   role: Data Analyst
-  context: Строит дашборды и считает product-метрики, раздражает грязные данные и ручная работа в Excel, важно автоматизация отчётности и качество данных
+  context: Builds dashboards and calculates product metrics, irritated by dirty data and manual work in Excel, important is report automation and data quality
