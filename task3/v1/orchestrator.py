@@ -39,6 +39,19 @@ def parse_users(path: str) -> list[dict]:
     return users
 
 
+def merge_recommendations(users: list[dict], recommendations: list[dict]) -> list[tuple[str, str]]:
+    """
+    Сопоставляет пользователей из users.md с рекомендациями агента 3, сохраняя
+    порядок исходного файла. Для тех, кому ничего не подошло, ставит '—'.
+    Единая точка сборки — её используют и печать в консоль, и запись в файл.
+    """
+    rec_by_name = {rec["name"].strip(): rec["message"] for rec in recommendations}
+    return [
+        (user.get("name", "—"), rec_by_name.get(user.get("name", "—"), "—"))
+        for user in users
+    ]
+
+
 def slugify(text: str, max_len: int = 40) -> str:
     text = re.sub(r"[^\w\s-]", "", text, flags=re.UNICODE).strip().lower()
     text = re.sub(r"[\s_-]+", "-", text)
@@ -50,15 +63,12 @@ def save_recommendations(
     article_text: str,
     url: str,
     lessons: list[dict],
-    users: list[dict],
-    recommendations: list[dict],
+    ordered_recs: list[tuple[str, str]],
 ) -> str:
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     timestamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     filename = f"{timestamp}_{slugify(article_title)}.md"
     path = os.path.join(OUTPUT_DIR, filename)
-
-    rec_by_name = {rec["name"].strip(): rec["message"] for rec in recommendations}
 
     lines = [
         f"# Рекомендации по обучению: {article_title}",
@@ -71,9 +81,7 @@ def save_recommendations(
         "",
     ]
 
-    for user in users:
-        name = user.get("name", "—")
-        message = rec_by_name.get(name, "—")
+    for name, message in ordered_recs:
         lines.append(f"- **{name}**: {message}")
 
     lines += ["", "## Мини-уроки", ""]
@@ -108,14 +116,14 @@ def process_url(url: str, users_path: str) -> str:
             json.dump(lessons_data, f, ensure_ascii=False)
 
         recs_data = build_recommendations(lessons_path, users_path)
+        ordered_recs = merge_recommendations(users, recs_data["recommendations"])
+
+        print("\nКому отправить:")
+        for name, message in ordered_recs:
+            print(f"  - {name}: {message}")
 
         result_path = save_recommendations(
-            article["title"],
-            article["text"],
-            url,
-            lessons_data["lessons"],
-            users,
-            recs_data["recommendations"],
+            article["title"], article["text"], url, lessons_data["lessons"], ordered_recs
         )
         return result_path
 
@@ -141,7 +149,7 @@ def main() -> None:
 
         try:
             result_path = process_url(url, users_path)
-            print(f"  Готово: {result_path}")
+            print(f"\n  Готово: {result_path}")
         except AgentError as exc:
             print(f"  Ошибка агента: {exc}")
         except Exception as exc:
