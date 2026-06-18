@@ -12,24 +12,28 @@ SCHEMA_EXTRACT = {
 
 def _prompt_extract(url: str) -> str:
     return (
-        f"Открой страницу по адресу {url} с помощью инструмента WebFetch и извлеки из неё "
-        "основную статью.\n"
-        "Убери навигацию, меню, рекламу, блоки 'похожие статьи', комментарии и подписи "
-        "к баннерам — оставь только содержательный текст самой статьи.\n"
-        "Не сокращай и не пересказывай — верни текст полностью, в виде чистого читаемого "
-        "текста без HTML-тегов и мусора разметки (подзаголовки можно оставить как обычный "
-        "текст).\n"
-        "Верни заголовок статьи и сам текст."
+        f"Open the page at {url} using the WebFetch tool and extract the main article from it.\n"
+        "Remove navigation, menus, ads, 'related articles' blocks, comments, and banner captions — "
+        "keep only the substantive text of the article itself.\n"
+        "Do not shorten or summarize — return the text in full, as clean readable text without "
+        "HTML tags or markup clutter (subheadings can stay as plain text).\n"
+        "Return the article's title and its full text."
     )
 
 
 def extract_article(url: str, *, timeout: int = 300) -> dict:
-    return run_claude(_prompt_extract(url), allowed_tools="WebFetch", schema=SCHEMA_EXTRACT, timeout=timeout)
+    return run_claude(
+        _prompt_extract(url),
+        label="Агент 1",
+        allowed_tools="WebFetch",
+        schema=SCHEMA_EXTRACT,
+        timeout=timeout,
+    )
 
 
 if __name__ == "__main__":
-    url = "https://support.claude.com/en/articles/9015913-how-to-get-support"  # замените на свою статью
-    article = extract_article(url)
+    url = "https://support.claude.com/en/articles/9015913-how-to-get-support"
+    article = extract_article(url, timeout=90)
     print("Заголовок:", article["title"])
     print("Длина текста:", len(article["text"]), "символов")
     print(article["text"][:500])

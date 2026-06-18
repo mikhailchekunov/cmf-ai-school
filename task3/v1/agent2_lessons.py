@@ -23,23 +23,25 @@ SCHEMA_LESSONS = {
 
 def _prompt_lessons(article_path: str) -> str:
     return (
-        f"Прочитай файл {article_path} (инструментом Read) — в нём JSON с полями title и text "
-        "статьи.\n"
-        "Преобразуй текст статьи в несколько коротких мини-уроков для последующего обучения "
-        "сотрудников.\n"
-        "Правила:\n"
-        "- каждый мини-урок — самостоятельный смысловой блок, читается за 1-3 минуты;\n"
-        "- не больше 200-300 слов на урок;\n"
-        "- сохраняй ключевые факты и термины из оригинала, ничего не выдумывай;\n"
-        "- у каждого урока — короткий заголовок.\n"
-        "Верни список уроков."
+        f"Read the file {article_path} (using the Read tool) — it contains JSON with the article's "
+        "title and text fields.\n"
+        "Turn the article's text into several short mini-lessons for employee training.\n"
+        "Rules:\n"
+        "- each mini-lesson is a self-contained chunk that takes 1-3 minutes to read;\n"
+        "- no more than 200-300 words per lesson;\n"
+        "- keep the key facts and terms from the original, do not invent anything;\n"
+        "- give each lesson a short title.\n"
+        "Return the list of lessons."
     )
 
 
 def split_lessons(article_path: str, *, timeout: int = 300) -> dict:
-    """Принимает путь к JSON-файлу вида {'title': .., 'text': ..} и возвращает {'lessons': [...]}."""
     return run_claude(
-        _prompt_lessons(article_path), allowed_tools="Read", schema=SCHEMA_LESSONS, timeout=timeout
+        _prompt_lessons(article_path),
+        label="Агент 2",
+        allowed_tools="Read",
+        schema=SCHEMA_LESSONS,
+        timeout=timeout,
     )
 
 
@@ -49,7 +51,7 @@ if __name__ == "__main__":
     from agent1_extractor import extract_article
 
     url = "https://support.claude.com/en/articles/9015913-how-to-get-support"
-    article = extract_article(url, timeout=180)
+    article = extract_article(url, timeout=90)
 
     with tempfile.NamedTemporaryFile(
         mode="w", suffix=".json", delete=False, encoding="utf-8"

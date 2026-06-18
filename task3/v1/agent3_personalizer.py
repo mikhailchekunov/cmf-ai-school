@@ -21,25 +21,24 @@ SCHEMA_RECS = {
 
 def _prompt_recommendations(lessons_path: str, users_path: str) -> str:
     return (
-        f"Прочитай файл с мини-уроками {lessons_path} (JSON с полем lessons) и файл "
-        f"с пользователями {users_path} — оба инструментом Read.\n"
-        "Файл пользователей — это YAML-список, каждый элемент которого имеет поля name, "
-        "role и context (context описывает интересы и рабочий контекст человека).\n"
-        "Для каждого пользователя оцени, насколько темы уроков пересекаются с его интересами "
-        "из поля context (и role).\n"
-        "Если пересечение есть — придумай одно короткое (одно предложение) персональное "
-        "сообщение с приглашением пройти обучение, объясняющее именно этому человеку, "
-        "почему ему может быть полезно, с учётом его role и context.\n"
-        "Если пересечения нет совсем — не включай этого пользователя в ответ вообще.\n"
-        "Верни список рекомендаций только для тех, кому действительно стоит отправить "
-        "сообщение."
+        f"Read the file with mini-lessons {lessons_path} (JSON with a lessons field) and the file "
+        f"with users {users_path} — both using the Read tool.\n"
+        "The users file is a YAML list; each item has fields name, role, and context (context "
+        "describes the person's interests and work context).\n"
+        "For each user, assess how much the lesson topics overlap with their interests from the "
+        "context field (and role).\n"
+        "If there is an overlap, write one short (one-sentence) personalized message inviting them "
+        "to take the training, explaining specifically why it could be useful to that person given "
+        "their role and context.\n"
+        "If there is no overlap at all, do not include that user in the response at all.\n"
+        "Return the list of recommendations only for those who genuinely should receive a message."
     )
 
 
 def build_recommendations(lessons_path: str, users_path: str, *, timeout: int = 300) -> dict:
-    """Принимает путь к JSON с уроками и путь к users.md, возвращает {'recommendations': [...]}."""
     return run_claude(
         _prompt_recommendations(lessons_path, users_path),
+        label="Агент 3",
         allowed_tools="Read",
         schema=SCHEMA_RECS,
         timeout=timeout,
@@ -70,7 +69,7 @@ if __name__ == "__main__":
         json.dump(lessons, f, ensure_ascii=False)
         lessons_path = f.name
 
-    users_path = "users.md"  # должен лежать в корне проекта
+    users_path = "users.md"
 
     recs = build_recommendations(lessons_path, users_path, timeout=90)
     print(f"Рекомендаций: {len(recs['recommendations'])}")
