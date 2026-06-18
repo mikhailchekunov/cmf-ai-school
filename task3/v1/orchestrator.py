@@ -47,6 +47,7 @@ def slugify(text: str, max_len: int = 40) -> str:
 
 def save_recommendations(
     article_title: str,
+    article_text: str,
     url: str,
     lessons: list[dict],
     users: list[dict],
@@ -75,6 +76,15 @@ def save_recommendations(
         message = rec_by_name.get(name, "—")
         lines.append(f"- **{name}**: {message}")
 
+    lines += ["", "## Мини-уроки", ""]
+    for i, lesson in enumerate(lessons, start=1):
+        lines.append(f"### {i}. {lesson['title']}")
+        lines.append("")
+        lines.append(lesson["content"])
+        lines.append("")
+
+    lines += ["## Исходный текст статьи", "", article_text]
+
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
@@ -100,7 +110,12 @@ def process_url(url: str, users_path: str) -> str:
         recs_data = build_recommendations(lessons_path, users_path)
 
         result_path = save_recommendations(
-            article["title"], url, lessons_data["lessons"], users, recs_data["recommendations"]
+            article["title"],
+            article["text"],
+            url,
+            lessons_data["lessons"],
+            users,
+            recs_data["recommendations"],
         )
         return result_path
 
