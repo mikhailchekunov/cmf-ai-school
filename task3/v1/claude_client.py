@@ -1,5 +1,7 @@
 import json
+import shlex
 import subprocess
+import time
 
 
 class AgentError(RuntimeError):
@@ -13,10 +15,10 @@ def run_claude(
     schema: dict,
     max_turns: int = 6,
     timeout: int = 300,
+    verbose: bool = True,
 ) -> dict:
     """
-    Запускает claude в headless-режиме (-p) и возвращает structured_output —
-    то есть уже разобранный Python-словарь, а не сырой текст ответа.
+    Запускает claude в headless-режиме (-p) и возвращает structured_output.
     """
     cmd = [
         "claude",
@@ -30,12 +32,28 @@ def run_claude(
     if allowed_tools:
         cmd += ["--allowedTools", allowed_tools]
 
+    if verbose:
+        print(f"[run_claude] allowed_tools={allowed_tools!r} max_turns={max_turns} timeout={timeout}s")
+        print(f"[run_claude] команда для ручного запуска в терминале:\n{shlex.join(cmd)}")
+
+    start = time.monotonic()
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     except FileNotFoundError as exc:
+        raise AgentError("Команда 'claude' не найдена. Проверьте, что она в PATH.") from exc
+    except subprocess.TimeoutExpired as exc:
+        elapsed = time.monotonic() - start
         raise AgentError(
-            "Команда 'claude' не найдена. Проверьте, что она доступна в PATH."
+            f"claude не ответил за {timeout}с (прошло {elapsed:.0f}с). "
+            "Похоже на зависание, а не просто медленную работу. Попробуйте запустить "
+            "команду из лога вручную в терминале и посмотреть, что происходит."
         ) from exc
+
+    elapsed = time.monotonic() - start
+    if verbose:
+        print(f"[run_claude] завершилось за {elapsed:.1f}с, returncode={result.returncode}")
+        if result.stderr.strip():
+            print(f"[run_claude] stderr: {result.stderr.strip()[:500]}")
 
     if result.returncode != 0:
         raise AgentError(
