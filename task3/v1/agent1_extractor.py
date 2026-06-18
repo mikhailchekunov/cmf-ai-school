@@ -23,9 +23,8 @@ def _prompt_extract(url: str) -> str:
     )
 
 
-def extract_article(url: str) -> dict:
-    """Возвращает {'title': str, 'text': str} для статьи по указанному URL."""
-    return run_claude(_prompt_extract(url), allowed_tools="WebFetch", schema=SCHEMA_EXTRACT)
+def extract_article(url: str, *, timeout: int = 300) -> dict:
+    return run_claude(_prompt_extract(url), allowed_tools="WebFetch", schema=SCHEMA_EXTRACT, timeout=timeout)
 
 
 if __name__ == "__main__":
